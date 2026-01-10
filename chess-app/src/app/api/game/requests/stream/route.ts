@@ -63,19 +63,31 @@ export async function GET(request: NextRequest) {
         }
       };
 
-      // Helper to check for active games - use ObjectId for proper comparison
+      // Track games we've already notified about to prevent duplicate redirects
+      const notifiedGames = new Set<string>();
+
+      // Helper to check for active games - only notify once per game
       const checkForActiveGame = async () => {
         if (!isConnected) return;
         try {
+          // Only find games created in the last 30 seconds to avoid redirecting to old games
+          const thirtySecondsAgo = new Date(Date.now() - 30 * 1000);
+          
           const activeGame = await Game.findOne({
             $or: [
               { whitePlayer: userObjectId, status: 'active' },
               { blackPlayer: userObjectId, status: 'active' },
             ],
+            createdAt: { $gte: thirtySecondsAgo }
           }).sort({ createdAt: -1 });
 
           if (activeGame) {
-            sendEvent('gameStarted', { gameId: activeGame._id.toString() });
+            const gameId = activeGame._id.toString();
+            // Only notify if we haven't notified about this game before
+            if (!notifiedGames.has(gameId)) {
+              notifiedGames.add(gameId);
+              sendEvent('gameStarted', { gameId });
+            }
           }
         } catch (error) {
           console.error('Error checking for active game:', error);

@@ -32,6 +32,8 @@ export default function GamePage({ params }: { params: Promise<{ gameId: string 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [isMoving, setIsMoving] = useState(false);
+  const [isResigning, setIsResigning] = useState(false);
+  const [showResignConfirm, setShowResignConfirm] = useState(false);
 
   // Redirect if not logged in
   useEffect(() => {
@@ -108,6 +110,37 @@ export default function GamePage({ params }: { params: Promise<{ gameId: string 
       setError('Failed to make move');
     } finally {
       setIsMoving(false);
+    }
+  };
+
+  const handleResign = async () => {
+    if (!token || !gameId || isResigning) return;
+
+    setIsResigning(true);
+    setError('');
+
+    try {
+      const res = await fetch(`/api/game/${gameId}/leave`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Failed to resign');
+        return;
+      }
+
+      // Refresh game state
+      await fetchGame();
+    } catch {
+      setError('Failed to resign');
+    } finally {
+      setIsResigning(false);
+      setShowResignConfirm(false);
     }
   };
 
@@ -255,6 +288,24 @@ export default function GamePage({ params }: { params: Promise<{ gameId: string 
                       </p>
                     </>
                   )}
+                  {game.status === 'king_captured' && (
+                    <>
+                      <p className="text-3xl mb-2">💀</p>
+                      <p className="text-xl font-bold text-red-400">King Captured!</p>
+                      <p className="text-slate-400 mt-2">
+                        {game.winner === game.playerColor ? 'You won!' : 'You lost'}
+                      </p>
+                    </>
+                  )}
+                  {game.status === 'resigned' && (
+                    <>
+                      <p className="text-3xl mb-2">🏳️</p>
+                      <p className="text-xl font-bold text-orange-400">Resigned</p>
+                      <p className="text-slate-400 mt-2">
+                        {game.winner === game.playerColor ? 'Opponent resigned - You won!' : 'You resigned'}
+                      </p>
+                    </>
+                  )}
                   {game.status === 'stalemate' && (
                     <>
                       <p className="text-3xl mb-2">🤝</p>
@@ -284,6 +335,37 @@ export default function GamePage({ params }: { params: Promise<{ gameId: string 
                       ⚠️ Check!
                     </div>
                   )}
+                  
+                  {/* Resign Button */}
+                  <div className="mt-4 pt-4 border-t border-slate-600/50">
+                    {showResignConfirm ? (
+                      <div className="space-y-2">
+                        <p className="text-sm text-slate-400 text-center">Are you sure?</p>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={handleResign}
+                            disabled={isResigning}
+                            className="flex-1 px-3 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-all disabled:opacity-50"
+                          >
+                            {isResigning ? 'Resigning...' : 'Yes, Resign'}
+                          </button>
+                          <button
+                            onClick={() => setShowResignConfirm(false)}
+                            className="flex-1 px-3 py-2 bg-slate-600 text-white text-sm font-medium rounded-lg hover:bg-slate-500 transition-all"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setShowResignConfirm(true)}
+                        className="w-full px-4 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-all text-sm"
+                      >
+                        🏳️ Resign Game
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
