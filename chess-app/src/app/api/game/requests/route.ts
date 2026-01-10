@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import GameRequest from '@/models/GameRequest';
 import { verifyToken, getTokenFromHeader } from '@/lib/auth';
+import { publishEvent } from '@/lib/redis';
 
 // GET all pending game requests
 export async function GET() {
@@ -65,6 +66,17 @@ export async function POST(request: NextRequest) {
       status: 'pending',
     });
 
+    // Notify all clients about the new request
+    try {
+      await publishEvent('lobby:updates', { 
+        type: 'request_created', 
+        requestId: gameRequest._id.toString() 
+      });
+    } catch (redisError) {
+      console.error('Redis publish error:', redisError);
+      // Continue even if Redis fails
+    }
+
     return NextResponse.json({
       message: 'Game request created',
       request: gameRequest,
@@ -112,6 +124,17 @@ export async function DELETE(request: NextRequest) {
         { error: 'No pending request found' },
         { status: 404 }
       );
+    }
+
+    // Immediately notify all clients about the cancellation
+    try {
+      await publishEvent('lobby:updates', { 
+        type: 'request_cancelled', 
+        requestId: result._id.toString() 
+      });
+    } catch (redisError) {
+      console.error('Redis publish error:', redisError);
+      // Continue even if Redis fails
     }
 
     return NextResponse.json({ message: 'Request cancelled' });

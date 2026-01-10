@@ -33,33 +33,34 @@ export async function POST(
       );
     }
 
-    // Find the game request
-    const gameRequest = await GameRequest.findById(requestId);
-    if (!gameRequest) {
-      return NextResponse.json(
-        { error: 'Request not found' },
-        { status: 404 }
-      );
-    }
+    // Atomically find and update the request - only if still pending
+    // This prevents race conditions where a request is cancelled between find and update
+    const gameRequest = await GameRequest.findOneAndUpdate(
+      { 
+        _id: requestId, 
+        status: 'pending'  // Only match if still pending
+      },
+      { status: 'accepted' },
+      { new: true }
+    );
 
-    if (gameRequest.status !== 'pending') {
+    if (!gameRequest) {
+      // Request either doesn't exist or is no longer pending
       return NextResponse.json(
-        { error: 'Request is no longer available' },
+        { error: 'Request is no longer available. It may have been cancelled or already accepted.' },
         { status: 400 }
       );
     }
 
     // Cannot accept your own request
     if (gameRequest.playerId.toString() === payload.userId) {
+      // Revert the status change since this was an invalid accept
+      await GameRequest.findByIdAndUpdate(requestId, { status: 'pending' });
       return NextResponse.json(
         { error: 'Cannot accept your own request' },
         { status: 400 }
       );
     }
-
-    // Update request status
-    gameRequest.status = 'accepted';
-    await gameRequest.save();
 
     // Create the game - requestor plays white, acceptor plays black
     const game = await Game.create({

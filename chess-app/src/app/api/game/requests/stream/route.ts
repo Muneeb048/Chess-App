@@ -3,6 +3,7 @@ import { connectToDatabase } from '@/lib/mongodb';
 import GameRequest from '@/models/GameRequest';
 import Game from '@/models/Game';
 import { verifyToken, getTokenFromHeader } from '@/lib/auth';
+import { getRedisSubscriber } from '@/lib/redis';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,29 +29,32 @@ export async function GET(request: NextRequest) {
     async start(controller) {
       const sendEvent = (event: string, data: object) => {
         if (!isConnected) return;
-        const message = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-        controller.enqueue(encoder.encode(message));
+        try {
+          const message = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+          controller.enqueue(encoder.encode(message));
+        } catch {
+          // Controller may be closed
+          isConnected = false;
+        }
       };
 
-      // Send initial connection message
-      sendEvent('connected', { message: 'Connected to lobby stream' });
-
-      // Poll for updates every 3 seconds
-      const interval = setInterval(async () => {
-        if (!isConnected) {
-          clearInterval(interval);
-          return;
-        }
-
+      // Helper to fetch and send current requests
+      const sendCurrentRequests = async () => {
+        if (!isConnected) return;
         try {
-          // Get pending requests
           const requests = await GameRequest.find({ status: 'pending' })
             .sort({ createdAt: -1 })
             .limit(50);
-
           sendEvent('requests', { requests });
+        } catch (error) {
+          console.error('Error fetching requests:', error);
+        }
+      };
 
-          // Check if user has an active game or accepted request
+      // Helper to check for active games
+      const checkForActiveGame = async () => {
+        if (!isConnected) return;
+        try {
           const activeGame = await Game.findOne({
             $or: [
               { whitePlayer: payload.userId, status: 'active' },
@@ -62,9 +66,44 @@ export async function GET(request: NextRequest) {
             sendEvent('gameStarted', { gameId: activeGame._id.toString() });
           }
         } catch (error) {
-          console.error('SSE error:', error);
+          console.error('Error checking for active game:', error);
         }
-      }, 3000);
+      };
+
+      // Send initial connection message
+      sendEvent('connected', { message: 'Connected to lobby stream' });
+
+      // Send initial data immediately
+      await sendCurrentRequests();
+      await checkForActiveGame();
+
+      // Subscribe to Redis for instant updates
+      let subscriber: ReturnType<typeof getRedisSubscriber> | null = null;
+      try {
+        subscriber = getRedisSubscriber();
+        await subscriber.subscribe('lobby:updates');
+        
+        subscriber.on('message', async (channel, message) => {
+          if (channel === 'lobby:updates' && isConnected) {
+            // When we receive a lobby update, immediately fetch fresh data
+            await sendCurrentRequests();
+          }
+        });
+      } catch (redisError) {
+        console.error('Redis subscription error:', redisError);
+        // Continue without Redis - polling will still work
+      }
+
+      // Poll for updates every 1 second (reduced from 3 seconds)
+      const interval = setInterval(async () => {
+        if (!isConnected) {
+          clearInterval(interval);
+          return;
+        }
+
+        await sendCurrentRequests();
+        await checkForActiveGame();
+      }, 1000);
 
       // Keep connection alive with heartbeat
       const heartbeat = setInterval(() => {
@@ -80,7 +119,21 @@ export async function GET(request: NextRequest) {
         isConnected = false;
         clearInterval(interval);
         clearInterval(heartbeat);
-        controller.close();
+        
+        // Unsubscribe from Redis
+        if (subscriber) {
+          try {
+            subscriber.unsubscribe('lobby:updates');
+          } catch {
+            // Ignore unsubscribe errors
+          }
+        }
+        
+        try {
+          controller.close();
+        } catch {
+          // Controller may already be closed
+        }
       });
     },
   });
@@ -88,8 +141,9 @@ export async function GET(request: NextRequest) {
   return new Response(stream, {
     headers: {
       'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache',
+      'Cache-Control': 'no-cache, no-transform',
       'Connection': 'keep-alive',
+      'X-Accel-Buffering': 'no', // Disable buffering for nginx
     },
   });
 }
