@@ -9,8 +9,16 @@ import { getRedisSubscriber } from '@/lib/redis';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
+  // Try to get token from Authorization header first, then from query params
+  // EventSource API doesn't support custom headers, so we need query param fallback
   const authHeader = request.headers.get('authorization');
-  const token = getTokenFromHeader(authHeader);
+  let token = getTokenFromHeader(authHeader);
+  
+  // Fallback to query parameter (used by EventSource)
+  if (!token) {
+    const { searchParams } = new URL(request.url);
+    token = searchParams.get('token');
+  }
 
   if (!token) {
     return new Response('Unauthorized', { status: 401 });
