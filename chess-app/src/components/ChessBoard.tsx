@@ -98,14 +98,14 @@ export default function ChessBoard({
   };
 
   return (
-    <div className="flex flex-col items-center">
-      <div className="grid grid-cols-[auto_repeat(8,1fr)] gap-0">
+    <div className="flex flex-col items-center w-full">
+      <div className="chess-board-responsive grid grid-cols-[auto_repeat(8,1fr)] gap-0">
         {/* Empty corner */}
-        <div className="w-8 h-8" />
+        <div className="chess-label" />
         
         {/* Column labels */}
         {Array.from({ length: 8 }, (_, col) => (
-          <div key={`col-${col}`} className="w-14 h-8 flex items-center justify-center text-slate-400 font-medium text-sm">
+          <div key={`col-${col}`} className="chess-col-label flex items-center justify-center text-slate-400 font-medium">
             {getColLabel(col)}
           </div>
         ))}
@@ -113,7 +113,7 @@ export default function ChessBoard({
         {displayBoard.map((row, displayRow) => (
           <React.Fragment key={displayRow}>
             {/* Row label */}
-            <div className="w-8 h-14 flex items-center justify-center text-slate-400 font-medium text-sm">
+            <div className="chess-label flex items-center justify-center text-slate-400 font-medium">
               {getRowLabel(displayRow)}
             </div>
 
@@ -129,17 +129,17 @@ export default function ChessBoard({
                   key={`${displayRow}-${displayCol}`}
                   onClick={() => handleSquareClick(actualRow, actualCol)}
                   className={`
-                    w-14 h-14 flex items-center justify-center text-4xl relative
+                    chess-square flex items-center justify-center relative
                     transition-all duration-150 cursor-pointer
                     ${isLight ? 'bg-[#b3d9ff]' : 'bg-[#0077b6]'}
                     ${selected ? 'ring-4 ring-yellow-400 ring-inset z-10' : ''}
                     ${kingCheck ? 'bg-red-500' : ''}
-                    ${isPlayerTurn && !disabled ? 'hover:brightness-110' : 'cursor-default'}
+                    ${isPlayerTurn && !disabled ? 'hover:brightness-110 active:brightness-90' : 'cursor-default'}
                   `}
                 >
                   {/* Legal move indicator */}
                   {isLegalTarget && !piece && (
-                    <div className="absolute w-4 h-4 rounded-full bg-black/30" />
+                    <div className="absolute w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-black/30" />
                   )}
                   {isLegalTarget && piece && (
                     <div className="absolute inset-0 ring-4 ring-red-500/50 ring-inset rounded-sm" />

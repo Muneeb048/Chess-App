@@ -80,6 +80,84 @@ body {
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
+/* Mobile-responsive utilities */
+@media (max-width: 640px) {
+  /* Smaller text on mobile */
+  .gradient-text {
+    font-size: 1.25rem;
+  }
+  
+  /* Touch-friendly tap targets */
+  button, a {
+    min-height: 44px;
+  }
+  
+  /* Glass effect adjustments for mobile */
+  .glass {
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* Responsive chess board */
+.chess-board-responsive {
+  --square-size: clamp(36px, 10vw, 56px);
+}
+
+.chess-square {
+  width: var(--square-size);
+  height: var(--square-size);
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.chess-label {
+  width: clamp(24px, 5vw, 32px);
+  height: var(--square-size);
+  font-size: clamp(0.625rem, 2vw, 0.875rem);
+}
+
+.chess-col-label {
+  width: var(--square-size);
+  height: clamp(24px, 5vw, 32px);
+  font-size: clamp(0.625rem, 2vw, 0.875rem);
+}
+
+/* Safe area for notched phones */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+/* Prevent zoom on input focus (iOS) */
+@media screen and (max-width: 640px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Responsive card layout */
+.responsive-card-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .responsive-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .responsive-card-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 /* Chess piece font override */
 .chess-piece {
   font-family: 'Noto Sans Symbols 2', 'Segoe UI Symbol', sans-serif;

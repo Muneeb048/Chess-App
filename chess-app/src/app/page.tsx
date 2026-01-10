@@ -34,19 +34,19 @@ export default function Home() {
       </div>
 
       {/* Navigation */}
-      <nav className="relative z-10 flex items-center justify-between p-6 max-w-7xl mx-auto">
+      <nav className="relative z-10 flex items-center justify-between p-4 sm:p-6 max-w-7xl mx-auto">
         <div className="flex items-center gap-2">
-          <span className="text-4xl">♔</span>
-          <span className="text-2xl font-bold gradient-text">Chess Arena</span>
+          <span className="text-3xl sm:text-4xl">♔</span>
+          <span className="text-xl sm:text-2xl font-bold gradient-text">Chess Arena</span>
         </div>
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           {user ? (
             <>
-              <span className="text-slate-400">Welcome, <span className="text-white font-medium">{user.username}</span></span>
+              <span className="text-slate-400 text-sm sm:text-base hidden sm:inline">Welcome, <span className="text-white font-medium">{user.username}</span></span>
               <Link 
                 href="/lobby"
-                className="px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-medium rounded-lg hover:from-blue-700 hover:to-cyan-700 transition-all"
+                className="px-4 sm:px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-medium rounded-lg hover:from-blue-700 hover:to-cyan-700 transition-all text-sm sm:text-base"
               >
                 Lobby
               </Link>
@@ -54,7 +54,7 @@ export default function Home() {
           ) : (
             <Link 
               href="/auth/signin"
-              className="px-6 py-2 glass rounded-lg text-white font-medium hover:bg-white/10 transition-all"
+              className="px-4 sm:px-6 py-2 glass rounded-lg text-white font-medium hover:bg-white/10 transition-all text-sm sm:text-base"
             >
               Sign In
             </Link>
@@ -63,11 +63,11 @@ export default function Home() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative z-10 max-w-7xl mx-auto px-6 pt-20 pb-32">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-16 sm:pb-32">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
           {/* Left Content */}
-          <div className="space-y-8">
-            <h1 className="text-5xl lg:text-7xl font-bold leading-tight">
+          <div className="space-y-6 sm:space-y-8 text-center lg:text-left">
+            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold leading-tight">
               <span className="gradient-text">Checkmate</span>
               <br />
               Your Friends
@@ -75,15 +75,15 @@ export default function Home() {
               <span className="text-slate-400">Online</span>
             </h1>
             
-            <p className="text-xl text-slate-400 max-w-lg">
+            <p className="text-lg sm:text-xl text-slate-400 max-w-lg mx-auto lg:mx-0">
               Experience the thrill of chess in real-time. Challenge players, 
               prove your strategy, and become the ultimate champion.
             </p>
 
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 justify-center lg:justify-start">
               <button
                 onClick={handlePlayClick}
-                className="group px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white text-lg font-semibold rounded-xl hover:from-blue-700 hover:to-cyan-700 transition-all shadow-lg hover:shadow-cyan-500/25 btn-glow flex items-center gap-2"
+                className="group px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white text-base sm:text-lg font-semibold rounded-xl hover:from-blue-700 hover:to-cyan-700 transition-all shadow-lg hover:shadow-cyan-500/25 btn-glow flex items-center justify-center gap-2"
               >
                 <span>Play Online</span>
                 <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -93,7 +93,7 @@ export default function Home() {
 
               <Link
                 href="/local"
-                className="group px-8 py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white text-lg font-semibold rounded-xl hover:from-green-700 hover:to-emerald-700 transition-all shadow-lg hover:shadow-green-500/25 flex items-center gap-2"
+                className="group px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white text-base sm:text-lg font-semibold rounded-xl hover:from-green-700 hover:to-emerald-700 transition-all shadow-lg hover:shadow-green-500/25 flex items-center justify-center gap-2"
               >
                 <span>👥 Local Play</span>
               </Link>
@@ -101,7 +101,7 @@ export default function Home() {
               {!user && (
                 <Link
                   href="/auth/signup"
-                  className="px-8 py-4 glass text-white text-lg font-semibold rounded-xl hover:bg-white/10 transition-all"
+                  className="px-6 sm:px-8 py-3 sm:py-4 glass text-white text-base sm:text-lg font-semibold rounded-xl hover:bg-white/10 transition-all text-center"
                 >
                   Create Account
                 </Link>
@@ -109,26 +109,26 @@ export default function Home() {
             </div>
 
             {/* Stats */}
-            <div className="flex gap-12 pt-8">
-              <div>
-                <p className="text-3xl font-bold text-white">Real-time</p>
-                <p className="text-slate-500">Live Gameplay</p>
+            <div className="flex flex-wrap justify-center lg:justify-start gap-6 sm:gap-12 pt-6 sm:pt-8">
+              <div className="text-center lg:text-left">
+                <p className="text-2xl sm:text-3xl font-bold text-white">Real-time</p>
+                <p className="text-slate-500 text-sm sm:text-base">Live Gameplay</p>
               </div>
-              <div>
-                <p className="text-3xl font-bold text-white">Instant</p>
-                <p className="text-slate-500">Matchmaking</p>
+              <div className="text-center lg:text-left">
+                <p className="text-2xl sm:text-3xl font-bold text-white">Instant</p>
+                <p className="text-slate-500 text-sm sm:text-base">Matchmaking</p>
               </div>
-              <div>
-                <p className="text-3xl font-bold text-white">Free</p>
-                <p className="text-slate-500">To Play</p>
+              <div className="text-center lg:text-left">
+                <p className="text-2xl sm:text-3xl font-bold text-white">Free</p>
+                <p className="text-slate-500 text-sm sm:text-base">To Play</p>
               </div>
             </div>
           </div>
 
           {/* Right Content - Chess Board Preview */}
-          <div className="relative">
+          <div className="relative order-first lg:order-last">
             <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 rounded-3xl blur-xl" />
-            <div className="relative glass rounded-3xl p-8 animate-pulse-glow">
+            <div className="relative glass rounded-2xl sm:rounded-3xl p-4 sm:p-8 animate-pulse-glow mx-auto max-w-sm sm:max-w-md lg:max-w-none">
               {/* Mini chess board preview */}
               <div className="grid grid-cols-8 gap-0 rounded-lg overflow-hidden shadow-2xl">
                 {Array.from({ length: 64 }, (_, i) => {
@@ -147,7 +147,7 @@ export default function Home() {
                   return (
                     <div
                       key={i}
-                      className={`aspect-square flex items-center justify-center text-2xl lg:text-3xl
+                      className={`aspect-square flex items-center justify-center text-lg sm:text-2xl lg:text-3xl
                         ${isLight ? 'bg-[#b3d9ff]' : 'bg-[#0077b6]'}
                       `}
                     >
@@ -166,12 +166,12 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="relative z-10 max-w-7xl mx-auto px-6 py-20">
-        <h2 className="text-3xl font-bold text-center mb-12">
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+        <h2 className="text-2xl sm:text-3xl font-bold text-center mb-8 sm:mb-12">
           Why <span className="gradient-text">Chess Arena</span>?
         </h2>
         
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
           <div className="glass rounded-2xl p-8 hover:bg-white/10 transition-all">
             <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-2xl mb-6">
               ⚡
@@ -205,12 +205,12 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-white/10 py-8 mt-20">
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-          <p className="text-slate-500">© 2026 Chess Arena. All rights reserved.</p>
+      <footer className="relative z-10 border-t border-white/10 py-6 sm:py-8 mt-12 sm:mt-20 safe-area-bottom">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-slate-500 text-sm sm:text-base text-center sm:text-left">© 2026 Chess Arena. All rights reserved.</p>
           <div className="flex items-center gap-2">
-            <span className="text-2xl">♔</span>
-            <span className="font-medium gradient-text">Chess Arena</span>
+            <span className="text-xl sm:text-2xl">♔</span>
+            <span className="font-medium gradient-text text-sm sm:text-base">Chess Arena</span>
           </div>
         </div>
       </footer>

@@ -179,19 +179,19 @@ export default function LobbyPage() {
       </div>
 
       {/* Navigation */}
-      <nav className="relative z-10 flex items-center justify-between p-6 max-w-7xl mx-auto">
+      <nav className="relative z-10 flex items-center justify-between p-4 sm:p-6 max-w-7xl mx-auto">
         <Link href="/" className="flex items-center gap-2">
-          <span className="text-3xl">♔</span>
-          <span className="text-xl font-bold gradient-text">Chess Arena</span>
+          <span className="text-2xl sm:text-3xl">♔</span>
+          <span className="text-lg sm:text-xl font-bold gradient-text">Chess Arena</span>
         </Link>
         
-        <div className="flex items-center gap-4">
-          <span className="text-slate-400">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <span className="text-slate-400 text-sm hidden sm:inline">
             Playing as <span className="text-white font-medium">{user?.username}</span>
           </span>
           <button
             onClick={logout}
-            className="px-4 py-2 text-slate-400 hover:text-white transition-colors"
+            className="px-3 sm:px-4 py-2 text-slate-400 hover:text-white transition-colors text-sm sm:text-base"
           >
             Logout
           </button>
@@ -199,10 +199,10 @@ export default function LobbyPage() {
       </nav>
 
       {/* Main Content */}
-      <main className="relative z-10 max-w-5xl mx-auto px-6 py-12">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-4">Game Lobby</h1>
-          <p className="text-slate-400 text-lg">
+      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="text-center mb-8 sm:mb-12">
+          <h1 className="text-3xl sm:text-4xl font-bold mb-3 sm:mb-4">Game Lobby</h1>
+          <p className="text-slate-400 text-base sm:text-lg">
             Request a game or accept a challenge from another player
           </p>
         </div>
@@ -214,18 +214,18 @@ export default function LobbyPage() {
         )}
 
         {/* Request Game Button */}
-        <div className="flex justify-center mb-12">
+        <div className="flex justify-center mb-8 sm:mb-12">
           {hasActiveRequest ? (
-            <div className="text-center">
-              <div className="glass rounded-xl p-6 mb-4">
-                <div className="flex items-center gap-3 text-lg">
+            <div className="text-center w-full max-w-sm">
+              <div className="glass rounded-xl p-4 sm:p-6 mb-4">
+                <div className="flex items-center justify-center gap-3 text-base sm:text-lg">
                   <div className="animate-spin w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full" />
                   <span className="text-slate-300">Waiting for an opponent...</span>
                 </div>
               </div>
               <button
                 onClick={handleCancelRequest}
-                className="px-6 py-2 text-slate-400 hover:text-red-400 transition-colors"
+                className="px-6 py-2 text-slate-400 hover:text-red-400 transition-colors text-sm sm:text-base"
               >
                 Cancel Request
               </button>
@@ -234,7 +234,7 @@ export default function LobbyPage() {
             <button
               onClick={handleRequestGame}
               disabled={isRequesting}
-              className="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white text-lg font-semibold rounded-xl hover:from-blue-700 hover:to-cyan-700 transition-all shadow-lg hover:shadow-cyan-500/25 btn-glow disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-3"
+              className="w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white text-base sm:text-lg font-semibold rounded-xl hover:from-blue-700 hover:to-cyan-700 transition-all shadow-lg hover:shadow-cyan-500/25 btn-glow disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
             >
               {isRequesting ? (
                 <>
@@ -253,7 +253,7 @@ export default function LobbyPage() {
 
         {/* Game Requests Table */}
         <div>
-          <h2 className="text-2xl font-semibold mb-6 flex items-center gap-3">
+          <h2 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 flex flex-wrap items-center gap-2 sm:gap-3">
             <span>Open Challenges</span>
             <span className="text-sm font-normal text-slate-500">
               ({requests.length} {requests.length === 1 ? 'player' : 'players'} waiting)
@@ -268,9 +268,9 @@ export default function LobbyPage() {
         </div>
 
         {/* Instructions */}
-        <div className="mt-12 glass rounded-xl p-6">
-          <h3 className="font-semibold text-lg mb-3">How to Play</h3>
-          <ol className="text-slate-400 space-y-2 list-decimal list-inside">
+        <div className="mt-8 sm:mt-12 glass rounded-xl p-4 sm:p-6">
+          <h3 className="font-semibold text-base sm:text-lg mb-3">How to Play</h3>
+          <ol className="text-slate-400 space-y-2 list-decimal list-inside text-sm sm:text-base">
             <li>Click &quot;Request to Play&quot; to broadcast that you want to play</li>
             <li>Your request will appear in the table for other players to see</li>
             <li>Wait for someone to accept your challenge, or...</li>
