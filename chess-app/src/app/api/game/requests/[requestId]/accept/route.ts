@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import mongoose from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
 import GameRequest from '@/models/GameRequest';
 import Game from '@/models/Game';
 import { verifyToken, getTokenFromHeader } from '@/lib/auth';
 import { createInitialBoard } from '@/lib/chess-logic';
+import { publishEvent } from '@/lib/redis';
 
 // POST accept a game request and create a game
 export async function POST(
@@ -62,20 +64,39 @@ export async function POST(
       );
     }
 
+    // Convert acceptor userId to ObjectId to match the requester's playerId type
+    // This ensures MongoDB queries can find both players correctly
+    const acceptorObjectId = new mongoose.Types.ObjectId(payload.userId);
+
     // Create the game - requestor plays white, acceptor plays black
     const game = await Game.create({
-      whitePlayer: gameRequest.playerId,
+      whitePlayer: gameRequest.playerId,  // Already an ObjectId
       whitePlayerName: gameRequest.playerName,
-      blackPlayer: payload.userId,
+      blackPlayer: acceptorObjectId,  // Convert string to ObjectId
       blackPlayerName: payload.username,
       board: createInitialBoard(),
       currentTurn: 'white',
       status: 'active',
     });
 
+    const gameId = game._id.toString();
+
+    // Broadcast game started event so both players get notified immediately
+    try {
+      await publishEvent('lobby:updates', { 
+        type: 'game_started', 
+        gameId,
+        whitePlayerId: gameRequest.playerId.toString(),
+        blackPlayerId: payload.userId,
+      });
+    } catch (redisError) {
+      console.error('Redis publish error:', redisError);
+      // Continue even if Redis fails - polling will still work
+    }
+
     return NextResponse.json({
       message: 'Game started',
-      gameId: game._id.toString(),
+      gameId,
     });
   } catch (error) {
     console.error('Accept request error:', error);

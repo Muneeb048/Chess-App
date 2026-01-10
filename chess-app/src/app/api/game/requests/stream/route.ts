@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import mongoose from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
 import GameRequest from '@/models/GameRequest';
 import Game from '@/models/Game';
@@ -21,6 +22,9 @@ export async function GET(request: NextRequest) {
   }
 
   await connectToDatabase();
+
+  // Convert userId to ObjectId for proper MongoDB comparison
+  const userObjectId = new mongoose.Types.ObjectId(payload.userId);
 
   const encoder = new TextEncoder();
   let isConnected = true;
@@ -51,14 +55,14 @@ export async function GET(request: NextRequest) {
         }
       };
 
-      // Helper to check for active games
+      // Helper to check for active games - use ObjectId for proper comparison
       const checkForActiveGame = async () => {
         if (!isConnected) return;
         try {
           const activeGame = await Game.findOne({
             $or: [
-              { whitePlayer: payload.userId, status: 'active' },
-              { blackPlayer: payload.userId, status: 'active' },
+              { whitePlayer: userObjectId, status: 'active' },
+              { blackPlayer: userObjectId, status: 'active' },
             ],
           }).sort({ createdAt: -1 });
 
@@ -85,8 +89,22 @@ export async function GET(request: NextRequest) {
         
         subscriber.on('message', async (channel, message) => {
           if (channel === 'lobby:updates' && isConnected) {
-            // When we receive a lobby update, immediately fetch fresh data
-            await sendCurrentRequests();
+            try {
+              const data = JSON.parse(message);
+              
+              // Handle game_started event - check if this user is involved
+              if (data.type === 'game_started') {
+                if (data.whitePlayerId === payload.userId || data.blackPlayerId === payload.userId) {
+                  sendEvent('gameStarted', { gameId: data.gameId });
+                }
+              }
+              
+              // Always refresh requests list on any lobby update
+              await sendCurrentRequests();
+            } catch {
+              // If parsing fails, just refresh requests
+              await sendCurrentRequests();
+            }
           }
         });
       } catch (redisError) {
